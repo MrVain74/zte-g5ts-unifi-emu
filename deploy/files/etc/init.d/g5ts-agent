@@ -1,0 +1,52 @@
+#!/bin/sh /etc/rc.common
+# Dienst des G5TS-Agenten. Startet nur, wenn /etc/config/g5ts-agent ihn ausdruecklich freigibt.
+
+USE_PROCD=1
+START=99
+STOP=10
+PROG=/usr/bin/g5ts-agent
+STATE=/etc/g5ts-agent/state.json
+
+start_service() {
+	local enabled inform_url mac datapath gre_remote
+	config_load g5ts-agent
+	config_get_bool enabled main enabled 0
+	config_get inform_url main inform_url
+	config_get mac main mac
+	config_get datapath main datapath off
+	config_get gre_remote main gre_remote
+
+	[ "$enabled" = 1 ] || { echo "g5ts-agent: nicht freigegeben (option enabled 0)"; return 0; }
+	[ -n "$inform_url" ] && [ -n "$mac" ] || { echo "g5ts-agent: inform_url oder mac fehlt"; return 1; }
+	case "$datapath" in off|dry-run|apply) ;; *) echo "g5ts-agent: datapath ungueltig"; return 1;; esac
+
+	procd_open_instance
+	procd_set_param command "$PROG" -source local-ubus -inform-url "$inform_url" -mac "$mac" \
+		-state "$STATE" -datapath "$datapath"
+	[ -n "$gre_remote" ] && procd_append_param command -gre-remote "$gre_remote"
+	# Waechter: baut den Datenpfad nach jedem Absturz ab, bevor procd neu startet oder aufgibt
+	[ "$datapath" = apply ] && procd_append_param command -guard
+	# beim 6. Absturz in Folge gibt procd auf und ruft service_stopped NICHT auf
+	procd_set_param respawn 3600 30 5
+	# ein laufender Inform darf enden, danach baut der Agent den Datenpfad selbst ab
+	procd_set_param term_timeout 25
+	procd_set_param stdout 1
+	procd_set_param stderr 1
+	procd_close_instance
+}
+
+# Zweiter Rueckbau bei "stop", falls der Agent hart beendet wurde. Nach Abstuerzen raeumt der Waechter auf.
+service_stopped() {
+	local i=0
+	while pgrep -f "^$PROG -source" >/dev/null && [ $i -lt 30 ]; do sleep 1; i=$((i+1)); done
+	"$PROG" -datapath-down
+}
+
+service_triggers() {
+	procd_add_reload_trigger g5ts-agent
+}
+
+reload_service() {
+	stop
+	start
+}

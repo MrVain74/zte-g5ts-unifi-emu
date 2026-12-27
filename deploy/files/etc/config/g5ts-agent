@@ -1,0 +1,11 @@
+# G5TS-Agent. Ohne "enabled 1" und ohne eigene MAC startet der Dienst nicht.
+config agent 'main'
+	option enabled '0'
+	# Inform-Adresse der UX7, z. B. http://192.168.1.1:8080/inform
+	option inform_url ''
+	# MAC, unter der sich das Geraet am Controller meldet. Nach der Adoption nicht mehr aendern.
+	option mac ''
+	# GRE-Datenpfad: off (nur Status melden), dry-run (Befehle nur protokollieren), apply (aktiv)
+	option datapath 'off'
+	# UX7-Ende des Tunnels, leer = Host aus inform_url
+	option gre_remote ''

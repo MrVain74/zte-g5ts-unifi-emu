@@ -1,0 +1,15 @@
+{
+ "zte_nwinfo_api": {"nwinfo_get_netinfo": {"network_type": "ENDC", "rmcc": 262, "rmnc": 1, "nr5g_action_band": "n78",
+   "wan_active_band": "LTE BAND 3", "nr5g_rsrp": -95, "nr5g_rsrq": -11, "nr5g_rssi": -70, "nr5g_snr": "18.5",
+   "network_provider_fullname": "Telekom.de", "signalbar": 4}},
+ "zwrt_zte_mdm.api": {"get_sim_info": {"modem_main_state": "modem_init_complete", "sim_states": "sim ready",
+   "sim_iccid": "8949012345678901234", "mdm_mcc": "262", "mdm_mnc": "01", "current_sim_slot": "1",
+   "spn_name_data": "00540065006C0065006B006F006D"}},
+ "zwrt_mc.device.manager": {"get_device_info": {"imei": "356789012345678"}},
+ "zwrt_router.api": {"router_get_status": {"opms_wan_mode": "PPP"}},
+ "zwrt_data": {
+  "get_wwandst": {"cid": 1, "month_tx_bytes": "6543", "month_rx_bytes": "2009241050"},
+  "get_wwaniface": {"cid": 1, "connect_status": "ipv4_ipv6_connected", "ipv4_dev_name": "rmnet_data0",
+   "ipv4_address": "10.20.30.40", "ipv4_gateway": "10.20.30.41", "ipv4_netmask": "255.255.255.240",
+   "ipv4_dns_prefer": "10.0.0.53", "ipv4_dns_standby": "10.0.0.54"}}
+}

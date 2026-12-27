@@ -1,0 +1,5 @@
+secret.env
+*.env
+/dist/
+*.log
+__pycache__/
